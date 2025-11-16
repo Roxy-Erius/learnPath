@@ -1,0 +1,147 @@
+# ================================
+# Java 相关
+# ================================
+
+# 编译输出
+target/
+build/
+!maven-wrapper.jar
+!gradle/wrapper/gradle-wrapper.jar
+bin/
+*.jar
+*.war
+*.ear
+*.zip
+*.tar.gz
+
+# 日志文件
+logs/
+*.log
+
+# 依赖管理
+.mvn/
+mvnw
+mvnw.cmd
+gradle/
+gradlew
+gradlew.bat
+
+# ================================
+# Node.js / Vue 相关
+# ================================
+
+# 依赖
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnp.*
+.yarn/
+
+# 构建输出
+dist/
+build/
+.nuxt/
+.nuxt-dist/
+
+# 缓存
+.cache/
+.parcel-cache/
+
+# 运行时
+.vuepress/dist/
+
+# ================================
+# IDE 和编辑器
+# ================================
+
+# IntelliJ IDEA
+.idea/
+*.iws
+*.iml
+*.ipr
+out/
+
+# VS Code
+.vscode/
+!.vscode/settings.json
+!.vscode/tasks.json
+!.vscode/launch.json
+!.vscode/extensions.json
+
+# Eclipse
+.settings/
+.classpath
+.project
+
+# ================================
+# 操作系统
+# ================================
+
+# Windows
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Linux
+*~
+
+# ================================
+# 敏感信息和配置文件
+# ================================
+
+# 环境变量
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# 配置文件（包含敏感信息）
+application.properties
+application.yml
+application.yaml
+application-*.properties
+application-*.yml
+application-*.yaml
+
+# 密钥文件
+*.key
+*.pem
+*.crt
+*.keystore
+*.jks
+*.pfx
+
+# ================================
+# 其他
+# ================================
+
+# 临时文件
+*.tmp
+*.temp
+
+# 备份文件
+*.bak
+*.backup
+
+# 调试文件
+*.debug
+
+# 系统文件
+.DS_Store
+
+# 项目特定忽略规则
+my_blog/target/
+vue/node_modules/
+vue/dist/
+
+# 但保留必要的配置文件（使用!取消忽略）
+!my_blog/src/main/resources/application-template.yml
+!my_blog/src/main/resources/application-example.yml
