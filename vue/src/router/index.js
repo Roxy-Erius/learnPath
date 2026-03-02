@@ -1,78 +1,66 @@
-import { createRouter, createWebHistory } from 'vue-router'
+// src/router/index.js
+import { createRouter, createWebHistory } from 'vue-router';
+import { useUserStore } from '@/stores/user';
+
+// Auth Views
+const LoginView = () => import('@/views/auth/LoginView.vue');
+const RegisterView = () => import('@/views/auth/RegisterView.vue');
+const ResetPassWordView = () => import('@/views/auth/ResetPassWordView.vue');
+const ForgetPassWordView = () => import('@/views/auth/ForgetPassWordView.vue');
+
+// Editor Views
+const EditorView = () => import('@/views/editor/EditorView.vue');
+const PersonalEditListView = () => import('@/views/editor/PersonalEditListView.vue');
+const PersonalEditEditorView = () => import('@/views/editor/PersonalEditEditorView.vue');
+const ConEditorListView = () => import('@/views/editor/ConEditorListView.vue');
+const ConEditorView = () => import('@/views/editor/ConEditorView.vue');
+const NotificationCenterView = () => import('@/views/editor/NotificationCenterView.vue');
+const fileDownLoad  = () => import('@/views/file/filedownload.vue')
 
 const routes = [
+  { path: '/', redirect: '/login' }, // 👈 默认跳转登录页
+  { path: '/test', component: fileDownLoad ,meta: { requiresAuth: false }},
+  { path: '/login', component: LoginView, meta: { requiresAuth: false } },
+  { path: '/register', component: RegisterView, meta: { requiresAuth: false } },
+  { path: '/forget-password', component: ForgetPassWordView, meta: { requiresAuth: false } },
+  { path: '/reset-password', component: ResetPassWordView, meta: { requiresAuth: false } },
   {
-    path: '/',
-    redirect: '/local/home'
-  },
-  {
-    path: '/login',
-    name: 'Login',
-    component: () => import('../views/Login.vue'),
-    meta: {
-      title: '用户登录',
-      requiresAuth: false
-    }
-  },
-  {
-    path: '/local',
-    name: 'Local',
-    component: () => import('../views/Local.vue'),
-    meta: {
-      requiresAuth: true,
-      title: '本地页面'
-    },
+    path: '/editor',
+    component: EditorView,
+    meta: { requiresAuth: true },
     children: [
-      {
-        path: 'home',
-        name: 'Home',
-        component: () => import('../views/Home.vue'),
-        meta: {
-          title: '系统首页',
-          requiresAuth: true
-        }
-      }
+      { path: 'personal-edit', component: PersonalEditListView, meta: { requiresAuth: true } },
+      { path: 'personal-edit/:documentId', component: PersonalEditEditorView, meta: { requiresAuth: true } },
+      { path: 'con-editor', component: ConEditorListView, meta: { requiresAuth: true } },
+      { path: 'con-editor/:documentId', component: ConEditorView, meta: { requiresAuth: true } },
+      { path: 'notification', component: NotificationCenterView, meta: { requiresAuth: true } },
     ]
-  },
-  {
-    path: '/404',
-    name: 'NotFound',
-    component: () => import('../views/404.vue'),
-    meta: { title: '页面未找到' }
-  },
-  {
-    path: '/:pathMatch(.*)*',
-    redirect: '/404'
   }
-]
+];
 
 const router = createRouter({
-  history: createWebHistory(import.meta.env.BASE_URL),
+  history: createWebHistory(),
   routes
-})
+});
 
-// 路由守卫 - 登录状态检查
+// ✅ 全局路由守卫（唯一跳转逻辑）
 router.beforeEach((to, from, next) => {
-  // 设置页面标题
-  if (to.meta && to.meta.title) {
-    document.title = to.meta.title
-  }
+  const userStore = useUserStore();
+  const isLogin = !!userStore.token;
 
-  // 检查是否需要登录认证
-  if (to.meta && to.meta.requiresAuth) {
-    const token = localStorage.getItem('userToken')
-    if (!token) {
-      // 未登录，重定向到登录页
-      next({
-        path: '/login',
-        query: { redirect: to.fullPath }
-      })
+  if (to.meta.requiresAuth) {
+    if (isLogin) {
+      next(); // 已登录，允许访问
     } else {
-      next()
+      next('/login'); // 未登录，跳转登录页
     }
   } else {
-    next()
+    if (isLogin && to.path === '/login') {
+      next('/editor'); // 已登录用户访问登录页，跳转主页
+    } else {
+      next(); // 允许访问非认证页面
+    }
   }
-})
+});
 
-export default router
+export default router;

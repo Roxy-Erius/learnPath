@@ -23,6 +23,7 @@ public class LuaScriptConstants {
                 return 1
             else
                 return 0
+            end
             """;
 
     private LuaScriptConstants() {

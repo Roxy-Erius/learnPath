@@ -4,7 +4,9 @@ public enum ApiErrorCode implements IErrorCode{
 
     SUCCESS(200,"操作成功"),
 
-    FAILED(-1,"操作失败")
+    FAILED(-1,"操作失败"),
+
+    FILE_UPLOAD_FAILED(1000,"文件上传失败"),
     ;
     private final Integer code;
     private final String message;

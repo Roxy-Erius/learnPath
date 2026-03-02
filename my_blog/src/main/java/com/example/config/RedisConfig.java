@@ -15,7 +15,6 @@ public class RedisConfig {
     public RedisTemplate<String, Object> redisTemplate(RedisConnectionFactory connectionFactory) {
 
         RedisTemplate<String, Object> template = new RedisTemplate<>();
-        template.setConnectionFactory(connectionFactory);
 
         //设置key的序列化方式
         template.setKeySerializer(new StringRedisSerializer());
@@ -24,6 +23,8 @@ public class RedisConfig {
         //设置value的序列化方式
         template.setHashValueSerializer(new GenericJackson2JsonRedisSerializer());
         template.setValueSerializer(new GenericJackson2JsonRedisSerializer());
+
+        template.setConnectionFactory(connectionFactory);
 
         //开启事务支持
         template.setEnableTransactionSupport(true);

@@ -71,9 +71,10 @@ public class AuthServiceImpl implements AuthServiceI {
         stringRedisTemplate.opsForValue().set(
                 existringTokenKey,
                 jwtToken,
-                RedisConstant.LOGIN_LOCK_TTL,
-                TimeUnit.MILLISECONDS
+                RedisConstant.TOKEN_TTL,
+                TimeUnit.MINUTES
         );
+
 
         log.info("用户{}登录成功，生成新的token{}",username,jwtToken);
         // 构建响应对象

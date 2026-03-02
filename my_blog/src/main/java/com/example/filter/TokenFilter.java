@@ -41,13 +41,19 @@ public class TokenFilter implements Filter {
 
         try {
             //获取请求路径
-            String RequetUrl = request.getRequestURI();
+            String RequestUrl = request.getRequestURI();
 
-            log.info("请求路径：{}",RequetUrl);
+            log.info("请求路径：{}",RequestUrl);
 
             //添加白名单
-            if(RequetUrl.contains("/login") ||
-                RequetUrl.contains("/upload")){
+            if(RequestUrl.contains("/login") ||
+                RequestUrl.contains("/upload")||
+                RequestUrl.contains("/register")||
+                RequestUrl.contains("/resetPassword")||
+                RequestUrl.contains("/forgetPassword")||
+                RequestUrl.contains("/sendVerificationCode")||
+                RequestUrl.contains("/exec")||
+                RequestUrl.contains("/file")){
                 log.info("放行请求：{}",request.getRequestURI());
                 filterChain.doFilter(request, response);
                 return;
@@ -55,12 +61,23 @@ public class TokenFilter implements Filter {
 
             //获取请求头的token
             String token = request.getHeader("Authorization");
+
+            // 1. 跳过 WebSocket 请求（避免 401 拦截）
+            if (RequestUrl.startsWith("/collab/")) {
+                filterChain.doFilter(request, response); // 直接放行 WebSocket
+                return;
+            }
             //检查token是否存在
             if(token == null || token.isEmpty()) {
                 log.info("令牌为空 ，响应401");
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
+
+            if (token.startsWith("Bearer ")) {
+                token = token.substring(7); // 移除 "Bearer "
+            }
+
             //TODO 检查token是否在黑名单
             if(tokenBlacklistService.isBlacklisted(token)){
                 log.info("token在黑名单中，拒绝访问");
@@ -77,8 +94,8 @@ public class TokenFilter implements Filter {
                 Claims claims = JWTUtils.parseToken(token);
 
                 //从claims获取用户信息存储在ThreadLocal
-                int userId = claims.get("userId", Integer.class);
-                String userName = claims.get("userName", String.class);
+                int userId = claims.get("userid", Integer.class);
+                String userName = claims.get("username", String.class);
 
                 UserDTO userDTO = new UserDTO();
                 userDTO.setId(userId);
@@ -95,6 +112,7 @@ public class TokenFilter implements Filter {
                 UserHolder.setUser(userDTO);
             } catch (Exception e) {
                 log.info("令牌非法，响应401");
+                log.info(e.getMessage());
                 response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
                 return;
             }
@@ -107,7 +125,6 @@ public class TokenFilter implements Filter {
 
     private boolean validateAndRefreshToken(String username,String token) {
         String tokenKey = RedisConstant.USER_TOKEN_KEY_PREFIX + username + ":token";
-
         try{
             DefaultRedisScript<Long> redisScript = new DefaultRedisScript<>();
             redisScript.setScriptText(LuaScriptConstants.VALIDATE_AND_REFRESH_TOKEN_SCRIPT);
@@ -117,7 +134,7 @@ public class TokenFilter implements Filter {
                     redisScript,
                     Arrays.asList(tokenKey),
                     token,
-                    String.valueOf(RedisConstant.TOKEN_TTL*60)
+                    String.valueOf(RedisConstant.TOKEN_TTL)
             );
             boolean isValid = result != null && result == 1;
             if(isValid){

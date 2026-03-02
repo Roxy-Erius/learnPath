@@ -15,7 +15,7 @@ public class FileMetaVO {
     /**
      * 文件唯一标识
      */
-    private Integer id;
+    private Long id;
     /**
      * 文件名
      */
@@ -28,5 +28,5 @@ public class FileMetaVO {
      * 文件最后更新时间
      */
     @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
-    private LocalDateTime uploadTime;
+    private String uploadTime;
 }
